@@ -1,0 +1,405 @@
+package com.Dec9;
+
+import java.util.HashMap;
+import java.util.InputMismatchException;
+import java.util.Map;
+import java.util.Scanner;
+
+/*Create a Student class with the following attributes:
+Student ID
+Student Name
+course Name
+Department
+ Marks
+Requirements
+Add a new Student.
+Display all student.
+Search  by student ID.
+Update student details.
+Delete a student.
+Search student by course.
+Handle invalid student ID using custom exception.
+Handle duplicate student ID.
+Use a menu-driven application with Scanne*/
+
+
+class StudentNotFoundException extends Exception {
+    public StudentNotFoundException(String message) {
+        super(message);
+    }
+}
+
+class DuplicateStudentException extends Exception {
+    public DuplicateStudentException(String message) {
+        super(message);	
+    }
+}
+
+class InvalidMarksException extends Exception {
+    public InvalidMarksException(String message) {
+        super(message);
+    }
+}
+
+class Student {
+    int Id;
+    String stuName;
+    String Coursename;
+    String Dname;
+    double marks;
+    
+
+    Student(int Id, String stuName,
+          String Coursename, String Dname,
+          double marks) {
+
+        this.Id = Id;
+        this.stuName = stuName;
+        this.Coursename = Coursename;
+        this.Dname = Dname;
+        this.marks = marks;
+    }
+
+    void display() {
+        System.out.println("Student ID: " + Id);
+        System.out.println("Student Name: " + stuName);
+        System.out.println("Course name: " + Coursename);
+        System.out.println("Department name: " + Dname);
+        System.out.println("Marks: " + marks);
+        System.out.println("------------------------");
+    }
+}
+
+public class StudentManagementSystem {
+//Map<K,V> k-key ,v-value
+    static HashMap<Integer, Student> students =
+            new HashMap<>();
+
+    static Scanner sc = new Scanner(System.in);
+
+    // Add Movie
+    static void addStudent() throws DuplicateStudentException, InvalidMarksException  {
+
+        System.out.print("Enter student ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        if (students.containsKey(id)) {
+            throw new DuplicateStudentException(
+                    "Student ID already exists!");
+        }
+
+        System.out.print("Enter student Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Course Name: ");
+        String course = sc.nextLine();
+
+        System.out.print("Enter department: ");
+        String department = sc.nextLine();
+
+        System.out.print("Enter Marks : ");
+        double marks = sc.nextDouble();
+
+        if (marks <= 0) {
+            throw new InvalidMarksException(
+                    "marks must be greater than zero!");
+        }
+
+        Student s = new Student(id, name, course,
+                            department, marks);
+
+        students.put(id, s);
+
+        System.out.println("Student added successfully!");
+    }
+
+    // Display All Movies
+    static void displayStudents() {
+
+        if (students.isEmpty()) {
+            System.out.println("No Student available!");
+            return;
+        }
+
+        for (Map.Entry<Integer, Student> entry :
+                students.entrySet()) {
+
+            entry.getValue().display();
+        }
+    }
+
+    // Search Movie
+    static void searchstudent() throws StudentNotFoundException {
+
+        System.out.print("Enter Student ID: ");
+        int id = sc.nextInt();
+
+        if (!students.containsKey(id)) {
+            throw new StudentNotFoundException(
+                    "Student not found!");
+        }
+
+        students.get(id).display();
+    }
+
+    // Update Movie
+    static void updateStudent() throws StudentNotFoundException, InvalidMarksException {
+
+        System.out.print("Enter Student ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        if (!students.containsKey(id)) {
+            throw new StudentNotFoundException(
+                    "Student not found!");
+        }
+
+        Student s = students.get(id);
+
+        System.out.print("Enter New Student Name: ");
+        s.stuName = sc.nextLine();
+
+        System.out.print("Enter New Course name: ");
+        s.stuName = sc.nextLine();
+
+        System.out.print("Enter New department name: ");
+        s.Dname = sc.nextLine();
+
+        System.out.print("Enter New marks : ");
+        double Marks = sc.nextDouble();
+
+        if (Marks <= 0) {
+            throw new InvalidMarksException(
+                    "Invalid Student marks!");
+        }
+
+        s.marks = Marks;
+
+        System.out.println("student updated successfully!");
+    }
+
+    // Delete Movie
+    static void deleteStudent() throws StudentNotFoundException {
+
+        System.out.print("Enter Student ID: ");
+        int id = sc.nextInt();
+
+        if (!students.containsKey(id)) {
+            throw new StudentNotFoundException(
+                    "student not found!");
+        }
+
+        students.remove(id);
+
+        System.out.println("student deleted successfully!");
+    }
+
+    // Search by Genre
+    static void searchByCourse() {
+
+        sc.nextLine();
+
+        System.out.print("Enter Course: ");
+        String course = sc.nextLine();
+
+        boolean found = false;
+
+        for (Student s : students.values()) {
+
+            if (s.Coursename.equalsIgnoreCase(course)) {
+                s.display();
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No student found in this course!");
+        }
+    }
+
+    public static void main(String[] args) {
+
+        int choice = 0;
+
+        do {
+            try {
+                System.out.println("\n===== MOVIE MANAGEMENT SYSTEM =====");
+                System.out.println("1. Add student");
+                System.out.println("2. Display All Students");
+                System.out.println("3. Search student");
+                System.out.println("4. Update student");
+                System.out.println("5. Delete student");
+                System.out.println("6. Search By course");
+                System.out.println("7. Exit");
+
+                System.out.print("Enter Choice: ");
+                choice = sc.nextInt();
+
+                switch (choice) {
+
+                    case 1:
+                        addStudent();
+                        break;
+
+                    case 2:
+                        displayStudents();
+                        break;
+
+                    case 3:
+                        addStudent();
+                        break;
+
+                    case 4:
+                        updateStudent();
+                        break;
+
+                    case 5:
+                        deleteStudent();
+                        break;
+
+                    case 6:
+                        searchByCourse();
+                        break;
+
+                    case 7:
+                        System.out.println("Thank you!");
+                        break;
+
+                    default:
+                        System.out.println("Invalid choice!");
+                }
+
+            } catch (StudentNotFoundException |
+                     DuplicateStudentException |
+                     InvalidMarksException e) {
+
+                System.out.println("Error: " + e.getMessage());
+
+            } catch (InputMismatchException e) {
+
+                System.out.println("Please enter valid input!");
+                sc.nextLine();
+
+            } catch (Exception e) {
+
+                System.out.println("Error: " + e.getMessage());
+                sc.nextLine();
+            }
+
+        } while (choice != 7);
+
+        sc.close();
+    }
+}
+output:
+
+===== MOVIE MANAGEMENT SYSTEM =====
+1. Add student
+2. Display All Students
+3. Search student
+4. Update student
+5. Delete student
+6. Search By course
+7. Exit
+Enter Choice: 1
+Enter student ID: 1
+Enter student Name: sneha
+Enter Course Name: BSCIT
+Enter department: IT
+Enter Marks : 80
+Movie added successfully!
+
+===== MOVIE MANAGEMENT SYSTEM =====
+1. Add student
+2. Display All Students
+3. Search student
+4. Update student
+5. Delete student
+6. Search By course
+7. Exit
+Enter Choice: 1
+Enter student ID: 2
+Enter student Name: neha
+Enter Course Name: BSCCS
+Enter department: CS
+Enter Marks : 85
+Movie added successfully!
+
+===== MOVIE MANAGEMENT SYSTEM =====
+1. Add student
+2. Display All Students
+3. Search student
+4. Update student
+5. Delete student
+6. Search By course
+7. Exit
+Enter Choice: 2
+Student ID: 1
+Student Name: sneha
+Course name: BSCIT
+Department name: IT
+Marks: 80.0
+------------------------
+Student ID: 2
+Student Name: neha
+Course name: BSCCS
+Department name: CS
+Marks: 85.0
+------------------------
+
+===== MOVIE MANAGEMENT SYSTEM =====
+1. Add student
+2. Display All Students
+3. Search student
+4. Update student
+5. Delete student
+6. Search By course
+7. Exit
+Enter Choice: 3
+Enter student ID: 1
+Error: Student ID already exists!
+
+===== MOVIE MANAGEMENT SYSTEM =====
+1. Add student
+2. Display All Students
+3. Search student
+4. Update student
+5. Delete student
+6. Search By course
+7. Exit
+Enter Choice: 4
+Enter Student ID: 2
+Enter New Student Name: ABC
+Enter New Course name: BAF
+Enter New department name: XYZ
+Enter New marks : 90
+student updated successfully!
+
+===== MOVIE MANAGEMENT SYSTEM =====
+1. Add student
+2. Display All Students
+3. Search student
+4. Update student
+5. Delete student
+6. Search By course
+7. Exit
+Enter Choice: 6
+Enter Course: BSCIT
+Student ID: 1
+Student Name: sneha
+Course name: BSCIT
+Department name: IT
+Marks: 80.0
+------------------------
+
+===== MOVIE MANAGEMENT SYSTEM =====
+1. Add student
+2. Display All Students
+3. Search student
+4. Update student
+5. Delete student
+6. Search By course
+7. Exit
+Enter Choice: 7
+Thank you!
